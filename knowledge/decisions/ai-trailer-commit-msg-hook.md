@@ -3,11 +3,11 @@ type: Decision
 title: Enforce the AI attribution policy with a commit-msg hook
 description: "A local commit-msg hook rejects AI-named Co-Authored-By/Signed-off-by trailers and validates Assisted-by shape, with an allowlist for name collisions."
 tags: [pre-commit, ai-policy, git-hooks]
-code_refs: [".pre-commit-hooks/**", ".pre-commit-config.yaml", "AI_POLICY.md"]
-governance: constraint
-sources: ["https://github.com/uw-ssec/project-template/issues/48"]
-generated: { by: "copilot-cli:claude-sonnet-4.5", at: "2026-12-04T22:27:04Z" }
+generated: { by: "copilot-cli:claude-opus-5-5", at: "2026-12-04T22:52:58Z" }
 status: stable
+governance: constraint
+code_refs: [".pre-commit-hooks/**", .pre-commit-config.yaml, AI_POLICY.md, .github/workflows/pre-commit-hooks-tests.yml]
+sources: ["https://github.com/uw-ssec/project-template/issues/48", "https://github.com/uw-ssec/project-template/pull/49"]
 ---
 
 ## Decision
@@ -35,11 +35,19 @@ assistance is credited with `Assisted-by: <harness>:<model>`.
 
 `pre-commit run --all-files` only runs `pre-commit`-stage hooks, so the
 `commit-msg` hook never executes there and `pixi run pre-commit-all` would
-report green over a completely broken script. A second local hook,
-`check-ai-trailers-tests`, runs the stdlib `unittest` suite whenever
-`.pre-commit-hooks/` changes, so the normal gate covers it.
+report green over a completely broken script. The stdlib `unittest` suite runs
+in CI instead, via `.github/workflows/pre-commit-hooks-tests.yml`, whenever
+`.pre-commit-hooks/` changes.
 
 When writing tests for the pattern list, make each fixture depend on exactly one
 pattern. An early fixture used `Claude <noreply@anthropic.com>`, which matches
 both `claude` and `anthropic`; removing `claude` from `AI_PATTERNS` left the
 suite green. Mutating one pattern at a time is how that gap was found.
+
+## Superseded
+
+The tests first ran as a second local pre-commit hook
+(`check-ai-trailers-tests`, `language: system`, `python3`) so that
+`pixi run pre-commit-all` covered them. Review on #49 moved them to CI: test
+execution does not belong in every contributor's commit hook, and the
+`language: system` hook assumed a Python 3 on `PATH`.

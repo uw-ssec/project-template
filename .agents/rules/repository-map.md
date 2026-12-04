@@ -33,7 +33,7 @@ no application code — it serves as a starting point for new projects.
 │   ├── dependabot.yml           # Dependabot config for GitHub Actions
 │   ├── pull_request_template.md # PR template (requires pre-commit checks)
 │   ├── release.yml              # Release notes configuration
-│   ├── workflows/               # GitHub Actions (zizmor workflow linting, Copilot agent setup)
+│   ├── workflows/               # GitHub Actions (zizmor workflow linting, hook tests, Copilot agent setup)
 │   └── ISSUE_TEMPLATE/          # Issue templates (bug, feature, docs, onboard, etc.)
 ├── knowledge/                   # OKF project memory, managed by the okf CLI (okf-memory skill)
 ├── .pre-commit-hooks/           # Local hook scripts, their tests, and the AI-name allowlist
@@ -56,6 +56,11 @@ no application code — it serves as a starting point for new projects.
 [zizmor](https://github.com/zizmorcore/zizmor) static analysis to lint workflow
 files for security issues. Changes to anything under `.github/workflows/` must
 keep this check passing.
+
+**Hook tests:** `.github/workflows/pre-commit-hooks-tests.yml` runs the unit
+tests for the local hook scripts under `.pre-commit-hooks/` when they change.
+`pre-commit run --all-files` cannot exercise the `commit-msg` hook, so CI is
+where those tests run; keep its pinned `pixi-version` in sync too.
 
 **Copilot cloud agent:** `.github/workflows/copilot-setup-steps.yml` prepares
 the GitHub Copilot coding agent's environment (pixi install from `pixi.lock`,

@@ -52,13 +52,6 @@ repos:
         entry: .pre-commit-hooks/check-ai-trailers.py
         stages: [commit-msg]
 
-      - id: check-ai-trailers-tests
-        name: Test the AI attribution commit-msg hook
-        language: system
-        entry: python3 -m unittest discover -s .pre-commit-hooks/tests
-        pass_filenames: false
-        files: ^\.pre-commit-hooks/
-
   - repo: https://github.com/python-jsonschema/check-jsonschema
     rev: "0.28.4"
     hooks:

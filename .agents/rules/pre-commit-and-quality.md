@@ -39,8 +39,8 @@ To check a specific file, pass it through the task:
 - Disallow improper capitalization (e.g., incorrect → correct)
 - Validate Dependabot config and GitHub workflows
 - detect-secrets (blocks new secrets against `.secrets.baseline`)
-- Test the AI attribution commit-msg hook (runs when `.pre-commit-hooks/`
-  changes)
+- Enforce the AI attribution policy on the commit message (`commit-msg` stage;
+  see below)
 
 **Files Excluded from Pre-commit:** `pixi.lock`, `onboarded.md`,
 `.secrets.baseline`
@@ -64,10 +64,10 @@ it is blocked too. Add that person's full trailer value to
 `.pre-commit-hooks/ai-trailer-allowlist.txt`, one per line, rather than skipping
 the hook.
 
-Because `pre-commit run --all-files` only runs `pre-commit`-stage hooks, the
-`check-ai-trailers-tests` hook runs the script's unit tests whenever
-`.pre-commit-hooks/` changes, so `pixi run pre-commit-all` still covers it. Run
-them directly with:
+`pre-commit run --all-files` only runs `pre-commit`-stage hooks, so it never
+exercises this hook. Its unit tests run in CI instead
+(`.github/workflows/pre-commit-hooks-tests.yml`) whenever `.pre-commit-hooks/`
+changes. Run them locally with:
 
 ```bash
 pixi run python -m unittest discover -s .pre-commit-hooks/tests
