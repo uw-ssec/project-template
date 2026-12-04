@@ -4,3 +4,6 @@
 
 # MacOS
 .DS_Store
+
+# Python bytecode from the local pre-commit hook tests
+__pycache__/

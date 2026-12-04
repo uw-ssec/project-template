@@ -7,6 +7,9 @@ ci:
   autoupdate_commit_msg: "chore: update pre-commit hooks"
   autofix_commit_msg: "style: pre-commit fixes"
 
+# `pre-commit install` wires up both stages, so the commit-msg hook below runs.
+default_install_hook_types: [pre-commit, commit-msg]
+
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: "v4.6.0"
@@ -33,6 +36,7 @@ repos:
     rev: "v2.3.0"
     hooks:
       - id: codespell
+        args: ["--ignore-words-list=assertin"] # unittest's assertIn
 
   - repo: local
     hooks:
@@ -41,6 +45,19 @@ repos:
         language: pygrep
         entry: Github
         exclude: .pre-commit-config.yaml
+
+      - id: check-ai-trailers
+        name: Enforce the AI attribution policy on the commit message
+        language: script
+        entry: .pre-commit-hooks/check-ai-trailers.py
+        stages: [commit-msg]
+
+      - id: check-ai-trailers-tests
+        name: Test the AI attribution commit-msg hook
+        language: system
+        entry: python3 -m unittest discover -s .pre-commit-hooks/tests
+        pass_filenames: false
+        files: ^\.pre-commit-hooks/
 
   - repo: https://github.com/python-jsonschema/check-jsonschema
     rev: "0.28.4"
